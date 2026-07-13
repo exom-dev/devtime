@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworks>net10.0;net10.0-windows</TargetFrameworks>
+    <RootNamespace>devtime</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>res\icon.ico</ApplicationIcon>
+    <Company>dev.exom.devtime</Company>
+    <Copyright>exom-dev</Copyright>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+  </PropertyGroup>
+
+  <!-- Enable Windows Forms when targeting Windows -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+  <!-- Specify macOS runtime identifiers for Mac64 bundling when targeting net10.0 -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <RuntimeIdentifiers>osx-x64;osx-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <!-- Common packages -->
+  <ItemGroup>
+    <PackageReference Include="Eto.Forms" Version="2.11.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.9" />
+    <PackageReference Include="SharpHook" Version="7.1.3" />
+  </ItemGroup>
+
+  <!-- Windows specific packages -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <PackageReference Include="Eto.Platform.Windows" Version="2.11.0" />
+  </ItemGroup>
+
+  <!-- Linux and macOS specific packages, TODO: is net9.0 necessary here? -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net9.0' or '$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Eto.Platform.Gtk" Version="2.11.0" />
+    <PackageReference Include="Eto.Platform.Mac64" Version="2.11.0" Condition="'$(RuntimeIdentifier)' == '' or '$(RuntimeIdentifier)' == 'osx-x64' or '$(RuntimeIdentifier)' == 'osx-arm64'" />
+  </ItemGroup>
+
+  <!-- Embed PNG icons as resources inside the assembly -->
+  <ItemGroup>
+    <EmbeddedResource Include="res\*.png" />
+    <None Include="Info.plist" />
+  </ItemGroup>
+
+  <!-- Include macOS icon as content to be copied to the bundle resources only on/for macOS -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'osx-x64' or '$(RuntimeIdentifier)' == 'osx-arm64' or '$(RuntimeIdentifier)' == 'osx' or $([MSBuild]::IsOSPlatform('OSX'))">
+    <Content Include="res\Icon.icns">
+      <Link>Icon.icns</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- Suppress known high severity vulnerability warnings in SQLitePCLRaw, since it's not patched yet and we can't do anything about it -->
+  <ItemGroup>
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-2m69-gcr7-jv3q" />
+  </ItemGroup>
+
+</Project>
