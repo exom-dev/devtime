@@ -12,11 +12,14 @@ namespace devtime
         {
             try
             {
-                // 1. Initialize SQLite Database
-                InitializeDatabase();
-                Console.WriteLine("SQLite3 database 'data.db' initialized successfully.");
+                // Load configuration
+                Config.Load();
 
-                // 2. Detect platform and initialize Eto Application
+                // Initialize SQLite Database
+                DB.Initialize();
+                Console.WriteLine("SQLite3 database initialized successfully.");
+
+                // Detect platform and initialize Eto Application
                 Application app;
                 if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                 {
@@ -39,42 +42,17 @@ namespace devtime
                     app = new Application();
                 }
 
-                // 3. Run the main form
+                // Run the main form
                 app.Run(new MainForm());
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error starting application: {ex}");
             }
-        }
-
-        private static void InitializeDatabase()
-        {
-            string dbPath;
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            finally
             {
-                string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-                string appDir = Path.Combine(appData, "devtime");
-                Directory.CreateDirectory(appDir);
-                dbPath = Path.Combine(appDir, "data.db");
-            }
-            else
-            {
-                string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-                dbPath = Path.Combine(baseDir, "data.db");
-            }
-
-            using (var connection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={dbPath}"))
-            {
-                connection.Open();
-                using (var command = connection.CreateCommand())
-                {
-                    command.CommandText = "CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT, timestamp DATETIME DEFAULT CURRENT_TIMESTAMP);";
-                    command.ExecuteNonQuery();
-
-                    command.CommandText = "INSERT INTO logs (message) VALUES ('Application started');";
-                    command.ExecuteNonQuery();
-                }
+                // Ensure connection is closed on exit
+                DB.Close();
             }
         }
     }

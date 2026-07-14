@@ -4,7 +4,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFrameworks>net10.0;net10.0-windows</TargetFrameworks>
     <RootNamespace>devtime</RootNamespace>
-    <ImplicitUsings>enable</ImplicitUsings>
+    <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ApplicationIcon>res\icon.ico</ApplicationIcon>
     <Company>dev.exom.devtime</Company>
